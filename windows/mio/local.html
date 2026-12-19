@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mio · 本机文件助手 0.6</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#172641;background:#f2f6fa;--blue:#3453d6;--sub:#556780;--line:#dfe6f0;--navy:#162848;--green:#007d70}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 3% 0%,#d8f4f0,transparent 44%),radial-gradient(ellipse at 96% 22%,#e4e8ff,transparent 52%)}
+main{width:min(1240px,94%);margin:auto;padding:30px 0}
+header,.flex,.brand,.panelTitle,.tools,.entry,.action,.metrics{display:flex;align-items:center;gap:12px}
+header,.panelTitle,.between{justify-content:space-between}
+h1,h2,h3,p{margin:0}h2{font-size:22px;letter-spacing:-.025em}h3{font-size:17px}p,small{color:var(--sub)}small{font-size:14px}
+header{margin-bottom:28px}.brand b{font-size:31px;letter-spacing:-1.3px}.brand span{font-weight:600;border-left:1px solid #8392ac77;padding-left:18px;margin-left:6px}
+.logo{width:42px;height:42px}.badge{color:var(--green);font-size:14px;font-weight:600;display:flex;gap:9px;align-items:center}
+.badge:before{content:"";width:8px;height:8px;background:#0a9985;border-radius:50%;box-shadow:0 0 0 4px #0a998519}a{color:#435575;text-underline-offset:4px}
+button,input{font:inherit;color:inherit;min-height:46px;border-radius:13px}
+button{cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#edf2fc;color:#2c4eb5;font-weight:600;padding:9px 16px;transition:background .15s,box-shadow .15s}
+button:hover:enabled{background:#e0e9ff;box-shadow:0 3px 12px #17264112}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #277bf4;outline-offset:3px}
+.primary,.primary:hover:enabled{background:var(--blue);color:white}.primary:hover:enabled{background:#233fbb}
+.danger,.danger:hover:enabled{background:#fff0eb;color:#aa3f24}
+input{width:100%;border:1px solid #cbd5e5;background:#f8faff;min-width:0;padding:12px 14px}
+[hidden]{display:none!important}
+section,.card{background:#fff;border-radius:25px;box-shadow:0 14px 44px #172d5c0c;min-width:0}
+.welcome{display:grid;grid-template-columns:1.16fr 1fr;overflow:hidden;margin:clamp(20px,8vh,94px) auto 24px}
+.intro{padding:clamp(36px,5vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px}
+.intro h1{font-size:clamp(34px,3.5vw,51px);line-height:1.2;letter-spacing:-.04em}.intro p{font-size:18px;max-width:28em;line-height:1.85}
+.eyebrow{font:700 14px/1.4 "Segoe UI",sans-serif;color:#3655cb;letter-spacing:.12em}.intro button{min-height:54px;padding:0 24px;font-size:17px}
+.cover{background:radial-gradient(ellipse at 98% 0%,#374e94,transparent 68%),#14264c;padding:clamp(32px,4vw,66px);display:flex;flex-direction:column;justify-content:center;gap:22px;color:white}
+.cover p,.cover small{color:#afc1f6}.cover strong{font-size:36px;letter-spacing:-1px}.cover svg{width:100%;max-height:210px}
+.cover .quote{padding:14px 18px;border:1px solid #ffffff32;background:#ffffff0d;border-radius:15px;color:#e3ebff}
+#workspace{display:grid;grid-template-columns:minmax(315px,.85fr) minmax(440px,1.4fr);align-items:start;gap:24px}
+#workspace.left{grid-template-columns:minmax(440px,1.4fr) minmax(315px,.85fr)}
+.left #result{order:-1}
+.card{padding:24px;display:grid;gap:17px}
+.tools{gap:9px;flex-wrap:wrap}.tools button{font-size:15px}
+#folderName,#filename,#saved,#sourceName,.entryText,.long{overflow-wrap:anywhere;min-width:0}
+#folderName{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#folderTitle{min-width:0}
+#files{display:grid;max-height:52vh;overflow-y:auto;gap:7px;padding:4px;margin:-4px}
+.entry{justify-content:flex-start;text-align:left;background:white;color:inherit;width:100%;border:1px solid var(--line);padding:12px 14px}
+.entry[aria-pressed=true]{background:#eef3ff;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.entryText{flex:1;font-weight:600}.entryText small{display:block;font-weight:400;margin-top:2px}
+.kind{font:700 12px/1 "Segoe UI",sans-serif;border-radius:10px;width:42px;height:42px;display:grid;place-items:center;background:#e5f8f3;color:#017767;flex:none}
+.directory{font-size:19px;background:#fff1d9;color:#905606}
+.search,.action{display:flex;gap:8px}.search button,.action button{flex:none}
+#prompt{font-size:17px}
+details{background:#f6f8fc;padding:12px 16px;border-radius:14px;color:var(--sub)}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;line-height:1.7;color:#193357}
+#stage{background:var(--navy);border-radius:19px;padding:22px;color:white;min-height:188px;display:grid;align-content:center;gap:12px}
+#stage p,#stage small{color:#bfccf1}
+#stage .accent{color:#80ead6}#stage h2{font-size:24px}
+.metrics{align-items:flex-start;gap:24px;flex-wrap:wrap}.metrics strong{font-size:30px;display:block;line-height:1.25}
+#bars{max-height:30vh;overflow:auto;display:grid;gap:8px;scrollbar-color:#7888ac transparent}
+.bar{display:grid;grid-template-columns:minmax(45px,22%) 1fr auto;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+.bar i{border-radius:5px;height:15px;background:#869ffb}.bar i.peak{background:#61dec8}
+#stage{overflow-wrap:anywhere}
+.metrics>div{min-width:0}
+@media(min-width:861px) and (max-height:850px){
+ main{padding:16px 0}header{margin-bottom:14px}.card{padding:18px;gap:12px}
+ #stage{padding:16px;gap:8px}
+ #bars{gap:4px}.metrics strong{font-size:26px}
+}
+#notice{margin-bottom:16px;padding:12px 18px;background:white;border-radius:14px;color:var(--blue)}
+#notice.error{background:#fff2ea;color:#992e10}
+#saved{color:#00735f;font-weight:600}footer{margin:20px 4px 0;flex-wrap:wrap}
+@media(max-width:860px){
+ .welcome,#workspace,#workspace.left{grid-template-columns:1fr}
+ .welcome{margin-top:30px}.cover{padding:32px}.left #result{order:-1}header{flex-wrap:wrap}
+ .brand b{font-size:26px}.brand span{font-size:15px}.card{padding:18px}#files{max-height:300px}
+}
+@media(max-width:500px){.intro{padding:26px}.intro .tools{display:grid}.flex{flex-wrap:wrap}.action{display:grid}}
+</style>
+<link rel="stylesheet" href="/local-demo.css">
+<link rel="stylesheet" href="/local-point.css">
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#3453d6"/><path d="M10 30V15l12 12 12-12v15" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22" cy="12" r="3.5" fill="#89f2d9"/></svg><b>Mio</b><span>本机文件助手</span></div>
+ <div class="tools"><span class="badge">仅限本机</span><button id="inspect" type="button" aria-pressed="false" disabled>指向讲解</button><button id="mode" aria-pressed="false">大目标模式</button></div>
+</header>
+<aside id="pointHelp" hidden></aside>
+<div id="notice" role="status" hidden></div>
+<section class="welcome" id="welcome">
+ <div class="intro">
+  <span class="eyebrow">MIO &nbsp; / &nbsp; LOCAL &nbsp; 0.6</span>
+  <h1>把文件交给米欧</h1>
+  <p>问米欧怎么做，或让它帮你制图、统计文本。你可以随时接手，确认后才会保存新结果。</p>
+  <div class="tools" id="starters"><button class="primary" id="trial">打开试用文件</button><button id="choose">选择文件夹</button><button id="demo">先试示例</button></div>
+  <small>支持 UTF-8 编码的 CSV 和 TXT，单个文件不超过 1 MiB。</small>
+  <small>也可以把文件夹拖到 StartLocal.cmd 上启动，再点击「选择文件夹」。</small>
+ </div>
+ <div class="cover" id="books">
+  <div class="between flex"><h3>书店销量.csv</h3><small>试用文件预览</small></div>
+  <div><strong>789 册</strong><p>4 月最高，售出 161 册</p></div>
+  <svg viewBox="0 0 396 176" role="img" aria-label="书店上半年销量，4 月最高">
+   <path d="M0 22H396M0 78H396M0 134H396" stroke="#ffffff24" fill="none"/>
+   <g fill="#a5bfff"><rect x="11" y="62" width="44" height="72" rx="7"/><rect x="77" y="40" width="44" height="94" rx="7"/><rect x="143" y="54" width="44" height="80" rx="7"/><rect x="209" y="14" width="44" height="120" rx="7" fill="#6af1c9"/><rect x="275" y="19" width="44" height="115" rx="7"/><rect x="341" y="27" width="44" height="107" rx="7"/></g>
+   <g fill="#e1eaff" font-size="16" text-anchor="middle"><text x="33" y="164">1 月</text><text x="99" y="164">2 月</text><text x="165" y="164">3 月</text><text x="231" y="164">4 月</text><text x="297" y="164">5 月</text><text x="363" y="164">6 月</text></g>
+  </svg>
+  <div class="quote">选中书店销量，点「怎么做」，再试试「帮我做」。</div>
+ </div>
+ <div class="cover" id="coffee">
+  <div class="between flex"><h3>咖啡馆销量</h3><small>示例预览</small></div>
+  <div><strong>461 杯</strong><p>周五最高，售出 87 杯</p></div>
+  <svg viewBox="0 0 396 172" role="img" aria-label="周一到周日销量，周五最高">
+   <path d="M0 20H396M0 76H396M0 132H396" stroke="#ffffff21" fill="none"/>
+   <g fill="#99afff"><rect x="10" y="52" width="34" height="80" rx="6"/><rect x="67" y="74" width="34" height="58" rx="6"/><rect x="124" y="31" width="34" height="101" rx="6"/><rect x="181" y="49" width="34" height="83" rx="6"/><rect x="238" y="12" width="34" height="120" rx="6" fill="#65e2ca"/><rect x="295" y="27" width="34" height="105" rx="6"/><rect x="352" y="42" width="34" height="90" rx="6"/></g>
+   <g fill="#ccd8ff" font-size="15" text-anchor="middle"><text x="27" y="160">周一</text><text x="84" y="160">周二</text><text x="141" y="160">周三</text><text x="198" y="160">周四</text><text x="255" y="160">周五</text><text x="312" y="160">周六</text><text x="369" y="160">周日</text></g>
+  </svg>
+  <div class="quote">“把这份表画成图，放到左边。”</div>
+ </div>
+</section>
+<div id="workspace" hidden>
+ <section class="card" id="browser">
+  <div class="panelTitle"><div id="folderTitle"><small id="rootName"></small><h2 id="folderName"></h2></div><button id="up" hidden>上一级</button></div>
+  <form class="search" id="search"><input aria-label="在本层查找文件" placeholder="在本层查找文件" id="query" maxlength="100" type="search"><button>搜索</button></form>
+  <div id="files"></div>
+  <div class="between flex"><small id="count"></small><div class="tools"><button id="prev">上一页</button><button id="next">下一页</button><button id="refresh">刷新</button></div></div>
+  <div id="access"><button id="change" hidden>更换目录</button><button class="danger" id="revoke" hidden>撤销访问</button></div>
+ </section>
+ <section class="card" id="result">
+  <div><small id="meta">当前选择</small><h2 id="filename"></h2></div>
+  <details id="source"><summary id="sourceName">原文预览</summary><pre id="preview"></pre></details>
+  <div id="partner" hidden>
+   <div class="flex between">
+    <div class="coLabel"><span class="signal" aria-hidden="true"></span><strong id="player"></strong></div>
+    <button id="takeover" hidden title="停止本次协作，保留已完成的预览（Esc）">我来接手</button>
+   </div>
+   <div id="cue" role="status"></div>
+   <div class="tools" id="support">
+    <button id="guide">怎么做</button><button id="delegate" hidden>帮我做</button>
+    <button id="exampleAI" hidden>试用本机 AI</button>
+    <button id="accept" class="primary" hidden>采纳并预览</button>
+    <button id="dismiss" hidden>取消任务</button>
+   </div>
+  </div>
+  <form class="action" id="instruction">
+   <input id="prompt" placeholder="把这份表画成图，放到左边" aria-label="给米欧的指令" autocomplete="off" maxlength="200" required>
+   <button class="primary" id="assign">交给米欧</button>
+   <button id="ai" title="仅把指令、文件类型、面板方向及是否有预览交给本机 Qwen3，查看建议后再决定">本机 AI 建议</button>
+  </form>
+  <div class="tools" id="actions"><button id="make">生成图表</button><button id="move" hidden>移到左边</button><button id="save" hidden>准备保存</button></div>
+  <div id="stage" aria-live="polite"></div>
+  <div class="tools" id="barNav" hidden><button id="barBack">上一组</button><span id="barPage"></span><button id="barMore">下一组</button></div>
+  <p id="saved" hidden></p>
+ </section>
+</div>
+<footer class="flex between"><small>默认使用本地规则 · AI 建议由本机 Qwen3 生成 · 不附带文件正文</small><a href="/">返回双端样例</a></footer>
+</main>
+<dialog id="request" aria-labelledby="question" aria-describedby="summary checkResult">
+ <div class="between flex"><span class="eyebrow">MIO &nbsp; / &nbsp; 保存预览</span><strong id="clock"></strong></div>
+ <h2 id="question">确认保存这份结果？</h2>
+ <strong id="checkName" class="long"></strong>
+ <p id="checkResult"></p>
+ <p id="summary"></p>
+ <button id="backToMe">我来接手，保留预览</button>
+ <div class="confirmActions">
+  <button id="cancel" autofocus>取消</button>
+  <button id="confirm" class="primary" disabled>确认保存</button>
+ </div>
+</dialog>
+<script src="/local.js"></script>
+<script src="/local-point.js"></script>
+</body></html>

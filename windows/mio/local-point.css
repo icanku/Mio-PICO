@@ -1,0 +1,47 @@
+/* Keep the explanation in its own row. Only outlining the real control preserves hit testing. */
+header {flex-wrap:wrap}
+#inspect {background:white;border:1px solid #c5d2e6;color:#304c7c}
+#inspect[aria-pressed=true] {background:#075f57;color:white;border-color:#075f57}
+#pointHelp {
+  position:sticky;top:8px;z-index:3;display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+  gap:12px 18px;margin:0 0 18px;padding:15px 20px;
+  background:#132948;color:white;border:1px solid #355178;border-radius:21px;
+  box-shadow:0 9px 24px #0a1f4226;
+}
+#pointInfo {min-width:0;overflow-wrap:anywhere}
+#pointTitle {display:block;color:#88efda;font-size:1.05em}
+#pointDetail {color:#f2f6ff}
+#pointExit {background:#283f61;color:white;border:1px solid #70829f}
+#pointExit:hover {background:#385679}
+#pointRun {background:#81f1d8;color:#103d39}
+#pointRun:disabled {opacity:1;background:#304769;color:#cbd7e9}
+#pointRun:hover:enabled {background:#b3ffea}
+#pointHelp button:focus-visible {outline:3px solid #fff;outline-offset:3px}
+body [data-mio-point] {
+  outline:3px dashed #087669 !important;outline-offset:2px !important;
+  box-shadow:0 0 0 3px white !important;
+}
+body [data-mio-point=locked] {
+  outline-style:solid !important;outline-width:4px !important;
+  box-shadow:0 0 0 2px white,0 0 0 9px #68d4bd4d !important;
+}
+main:has(#inspect[aria-pressed=true]) :is(button,input,summary,a) {scroll-margin-top:145px}
+.large #pointHelp {gap:16px 24px;padding:17px 24px}
+.large #pointHelp button {min-height:var(--touch)}
+@media (max-width:1050px) {
+  #pointDetail {min-height:3.1em}
+  #pointHelp,.large #pointHelp {gap:12px;padding:12px 16px}
+}
+@media (max-width:760px) {
+  #pointHelp {grid-template-columns:1fr 1fr}
+  #pointInfo {grid-column:1/-1}
+  main:has(#inspect[aria-pressed=true]) :is(button,input,summary,a) {scroll-margin-top:220px}
+}
+@media (max-width:440px) {
+  #pointHelp,.large #pointHelp {gap:9px;padding:12px}
+  #pointHelp button,.large #pointHelp button {padding:8px 6px;font-size:16px}
+}
+@media (max-height:400px) {
+  #pointHelp,.large #pointHelp {position:static}
+}

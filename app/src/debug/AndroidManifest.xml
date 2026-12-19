@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The debug client accepts only a user-entered RFC1918 IPv4 on port 8787. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mio · 文件工作台</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182743;--sub:#56647b;--blue:#3054dd;--line:#dce3ed;--mint:#067c6c;--pad:clamp(20px,2.5vw,32px);font:16px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 14% 12%,#cbf2ed 0%,transparent 46%),radial-gradient(ellipse at 95% 14%,#d8ddff,transparent 53%),linear-gradient(160deg,#e7eef5,#f2f5fa 60%,#d8e7f6);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;min-height:50px;font-weight:600;padding:0 18px;border-radius:15px;transition:background .16s,transform .16s,box-shadow .16s}
+button:hover:enabled{transform:translateY(-2px);box-shadow:0 5px 15px #2239701a}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #086dfa;outline-offset:4px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+svg.ico{width:1.3em;height:1.3em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1192px;width:94%;margin:auto;padding:clamp(22px,5vh,64px) 0 22px}
+header,.brand,.tools,.head,.row,footer,.status,.actions,.file,.title{display:flex;align-items:center;gap:12px}
+header,.head,footer,.row{justify-content:space-between}
+header{margin:0 4px clamp(24px,5vh,64px)}
+.brand{gap:10px}
+.brand b{font-size:32px;letter-spacing:-1.6px;line-height:1}
+h1{font-size:18px;letter-spacing:.05em;font-weight:600;border-left:1px solid #778ba478;padding-left:16px;margin-left:8px}
+.status{gap:8px;font-size:15px;font-weight:600}
+.status:before{content:"";background:#188672;border-radius:50%;width:9px;height:9px;box-shadow:0 0 0 5px #249d821c}
+.status[data-kind="off"]:before{background:#4871c7;box-shadow:0 0 0 5px #3381d91a}
+.status[data-kind="err"]:before{background:#c95b31;box-shadow:0 0 0 5px #e460251a}
+.tools{gap:24px}
+.quiet{border:1px solid #fff9;background:#ffffff82;min-height:46px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px)}
+.panel{border-radius:28px;padding:var(--pad);background:#fffffff5;box-shadow:0 20px 52px -24px #254a7f44,inset 0 0 0 1px #fff;display:flex;flex-direction:column;min-width:0}
+.head{margin-bottom:22px;min-height:36px}
+h2{font-size:clamp(20px,2vw,25px);letter-spacing:.01em}
+.title .ico{color:var(--blue);width:26px;height:26px}
+.note,.hint,.actions small{font-size:15px;color:var(--sub)}
+.file{width:100%;text-align:left;border-radius:16px;min-height:70px;border:1.5px solid var(--line);padding:12px 16px;justify-content:flex-start;font-size:18px;gap:14px}
+.file+.file{margin-top:12px}
+.file .type{display:flex;align-items:center;justify-content:center;background:#def5ed;color:#147869;width:40px;height:40px;border-radius:11px}
+.file .ico:last-child.check{margin-left:auto;opacity:0}
+.file[aria-pressed="true"]{color:#264ccf;background:#eff4ff;border-color:#4264ed;box-shadow:0 0 0 1px #4264ed}
+.file[aria-pressed="true"] .check{opacity:1!important}
+.file[aria-pressed="true"] .type{color:#3152cd;background:#dce6ff}
+.row{margin-top:24px;margin-bottom:10px}
+.row strong{font-size:16px}
+table{border:1px solid var(--line);border-spacing:0;border-radius:14px;overflow:hidden;width:100%;text-align:center;margin:0 0 26px;table-layout:fixed}
+th,td{padding:10px 0}
+th{background:#f3f6fa;color:var(--sub);font-weight:500;font-size:15px}
+td{border-top:1px solid var(--line);font-weight:600;font-size:18px}
+.send{margin-top:auto;display:flex;justify-content:space-between;padding:0 18px;gap:12px;min-height:62px;width:100%;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.send .handle{opacity:.75}
+.primary{color:white;background:var(--blue);box-shadow:0 6px 14px #3054dd30}
+.primary:hover:enabled{background:#2445c7}
+.secondary{color:#2845ae;background:#edf2ff}
+.send:disabled,.saved{background:#e4f7f2;color:#106858;box-shadow:none}
+.destination{background:linear-gradient(145deg,#23366b 0%,#17264c 69%,#152044);color:white;box-shadow:0 20px 52px -24px #13275377;position:relative;isolation:isolate}
+.destination .title .ico{color:#99e6dd}
+.destination .note{color:#c4d3f4}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;border:1.5px dashed #ccdaff73;border-radius:19px;text-align:center;padding:18px 6px 26px;background:radial-gradient(ellipse at 50% 43%,#3854ae67,transparent 65%),radial-gradient(circle at center,#d9e6ff21 1px,transparent 1.3px) center / 22px 22px;transition:.15s}
+#drop.over{background:#286477;border-color:#81f6d4;box-shadow:inset 0 0 0 3px #81f6d4}
+#drop h3{font-size:23px;margin:10px 0 6px}
+#drop p{font-size:16px;color:#d2dcfa}
+.illustration{width:218px;max-width:75%;height:166px}
+.result{display:flex;flex-direction:column;flex:1}
+.result h3{font-size:21px}
+.stat{color:var(--sub);font-size:16px;margin-top:4px}
+.stat b{color:var(--mint);font-weight:650}
+.actions{flex-wrap:wrap;margin-top:auto;gap:10px}
+.actions button{min-height:56px;flex:1;white-space:nowrap;padding:0 12px}
+.barChart{display:block;width:100%;margin:10px 0 16px}
+.sideLeft #out{order:-1}
+.savedName{font-size:14px;overflow-wrap:anywhere;margin-top:10px;color:var(--mint)}
+footer{color:#475877;margin:25px 5px 0;font-size:15px;flex-wrap:wrap}
+footer span{display:flex;align-items:center;gap:8px}
+footer button{min-height:42px;padding:0 6px;color:#304c93}
+.overlay{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0b1d4c7d;backdrop-filter:blur(12px);overflow:auto;padding:20px}
+.box{background:white;width:min(440px,100%);border-radius:28px;padding:32px;box-shadow:0 24px 48px #09163645}
+.box p{margin:10px 0 20px;color:var(--sub)}
+.box button,.box input{width:100%;min-height:56px}
+.box input{border-radius:14px;border:1px solid #a6b6cc;letter-spacing:.36em;text-align:center;font-size:26px;padding:8px 0 8px .36em}
+.box .err{font-size:15px;margin:6px 0 10px;color:#ac401e;min-height:24px}
+#toast{position:fixed;z-index:9;bottom:24px;left:50%;width:max-content;max-width:94%;transform:translateX(-50%);background:#122445;color:#fff;padding:14px 24px;border-radius:15px;box-shadow:0 12px 32px #16295840;pointer-events:none}
+#ghost{position:fixed;z-index:6;left:0;top:0;background:#fff;color:#2547c2;font-weight:600;border:2px solid #5479f5;border-radius:16px;padding:14px 18px;box-shadow:0 16px 33px #0c224941;pointer-events:none}
+@media(min-height:850px) and (min-width:940px){main{padding-top:9vh}.panel{min-height:540px}.file{min-height:80px}th,td{padding:13px 0}}
+@media(max-width:960px){:root{--pad:19px}.actions button{padding:0 8px;font-size:15px}.file{font-size:16px}.send{font-size:16px}.panel{border-radius:22px}.tools{gap:16px}}
+@media(max-width:760px){main{max-width:566px;width:93%}.grid{grid-template-columns:1fr}.sideLeft #out{order:-1}h1{display:none}.tools .quiet{font-size:14px;padding:0 10px}.status{font-size:14px}.brand b{font-size:28px}.head{margin-bottom:14px}.file{min-height:62px;padding:10px 12px}.row{margin-top:18px}#drop{min-height:280px}.illustration{height:130px}.result .actions{gap:6px}.actions button{gap:6px}footer{justify-content:center;font-size:14px}.title{gap:8px}table{margin-bottom:18px}.panel{scroll-margin:12px}}
+@media(max-width:380px){:root{--pad:15px}.tools{gap:12px}.tools .quiet .ico{display:none}.file{font-size:15px}.brand{gap:4px}.brand svg{width:30px}.note,.hint{font-size:14px}.actions button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="pc" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="14" rx="2.5"/><path d="M12 18v3m-4 0h8"/></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></symbol>
+<symbol id="graph" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><path d="M9 5h.1M15 5h.1M9 12h.1m5.9 0h.1M9 19h.1m5.9 0h.1" stroke-width="3.8"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+</defs></svg>
+<main>
+ <header>
+  <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 31V14L17 6v17Z" fill="#284bd6"/><path d="M10 34V17L24 9v17Z" fill="#5779fc"/><path d="M20 30V13l15-8v17Z" fill="#11998d"/></svg><b>Mio</b><h1>文件工作台</h1></div>
+  <div class="tools"><div class="status" data-kind="off" id="connection" role="status">连接中</div><button class="quiet" id="reset"><svg class="ico"><use href="#replay"/></svg>重新开始</button></div>
+ </header>
+ <div class="grid" id="grid">
+  <section class="panel" id="source">
+   <div class="head"><div class="title"><svg class="ico"><use href="#pc"/></svg><h2>电脑文件</h2></div><span class="note">2 份示例</span></div>
+   <div id="files" role="group" aria-label="选择一份示例文件"></div>
+   <div class="row"><strong>数据预览</strong><span class="hint" id="unit"></span></div>
+   <table id="preview" aria-label="所选文件的数据"></table>
+   <button class="send primary" id="send" disabled></button>
+  </section>
+  <section id="out" class="panel destination" aria-label="Mio 制图">
+   <div class="head"><div class="title"><svg class="ico"><use href="#graph"/></svg><h2>Mio 制图</h2></div><span class="note" id="phase">等待接收</span></div>
+   <div id="drop">
+    <svg class="illustration" viewBox="0 0 244 182" fill="none" aria-hidden="true">
+     <defs><linearGradient id="sheetA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#789cff"/><stop offset="1" stop-color="#3154d7"/></linearGradient><linearGradient id="sheetB" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfdefe"/></linearGradient></defs>
+     <ellipse cx="123" cy="148" rx="95" ry="22" stroke="#82dbff" stroke-opacity=".36" stroke-dasharray="4 6"/>
+     <ellipse cx="123" cy="148" rx="68" ry="13" fill="#09194f" fill-opacity=".45" stroke="#80c9f2" stroke-opacity=".45"/>
+     <g transform="rotate(-14 105 86)"><rect x="57" y="26" width="91" height="112" rx="13" fill="url(#sheetA)" stroke="#aec2fe" stroke-width="2"/><path d="M74 52h52m-52 14h36m-36 14h50" stroke="#cfdeff" stroke-width="5" stroke-linecap="round"/></g>
+     <g transform="rotate(10 142 98)"><rect x="94" y="46" width="93" height="104" rx="13" fill="url(#sheetB)" stroke="white" stroke-width="2"/><rect x="111" y="95" width="13" height="36" rx="4" fill="#7290f6"/><rect x="134" y="68" width="13" height="63" rx="4" fill="#3253de"/><rect x="157" y="82" width="13" height="49" rx="4" fill="#15b49c"/></g>
+     <path d="M192 15q0 15-15 15 15 0 15 15 0-15 15-15-15 0-15-15M33 91q0 9-9 9 9 0 9 9 0-9 9-9-9 0-9-9" fill="#95f4dc"/>
+    </svg>
+    <h3 id="dropTitle">把文件递给 Mio</h3>
+    <p>拖动蓝色按钮到这里，或直接点击按钮</p>
+   </div>
+   <div id="result" class="result" hidden>
+    <h3 id="chartTitle"></h3><p class="stat" id="summary"></p>
+    <div id="chart"></div>
+    <div class="actions"><button class="secondary" id="move"></button><button class="primary" id="save"></button></div>
+    <div class="savedName" id="savedName" role="status" hidden></div>
+   </div>
+  </section>
+ </div>
+ <footer><span><svg class="ico"><use href="#info"/></svg>仅使用示例文件 · 本地规则制图 · 未接入 AI</span><a id="localFiles" href="/local" hidden>打开本机文件助手</a><button id="help">如何连接头显<svg class="ico"><use href="#arrow"/></svg></button></footer>
+</main>
+<div id="toast" role="status" hidden></div><div id="ghost" aria-hidden="true" hidden></div>
+<div class="overlay" id="pair" hidden>
+ <form class="box" id="pairForm" role="dialog" aria-modal="true" aria-labelledby="pairTitle">
+  <h2 id="pairTitle">连接电脑上的 Mio</h2><p>输入电脑启动窗口中的 6 位配对码。仅在可信的局域网内使用，连接为明文 HTTP。</p>
+  <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" aria-label="配对码">
+  <div class="err" role="alert" id="pairError"></div><button class="primary" id="connect">连接电脑</button>
+ </form>
+</div>
+<div class="overlay" id="guide" hidden>
+ <div class="box" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">在头显中试一试</h2>
+  <p>1. 电脑与头显接入同一个可信的局域网。在 Windows 上双击 Mio 文件夹里的 Start.cmd。</p>
+  <p>2. 分别用电脑和头显浏览器打开启动窗口中对应的网址。头显端输入 6 位配对码。</p>
+  <p>3. 在头显里选另一份文件，看电脑端是否同步。点击「交给 Mio 制图」，确认图表后再保存。</p>
+  <p class="note">直接打开 HTML 只能单机体验。联调用明文 HTTP，结束后关闭电脑上的启动窗口。</p><button class="primary" id="closeHelp">知道了</button>
+ </div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=(id,cls='')=>'<svg aria-hidden="true" class="ico '+cls+'"><use href="#'+id+'"/></svg>';
+const offline=location.protocol==='file:';
+const mobile=window.matchMedia('(max-width:760px)');
+const sample=(id,name,unit,values)=>({id,name,unit,rows:values.map((value,i)=>({label:'周'+'一二三四五六日'[i],value}))});
+const defaults={selected:'studio',phase:'preview',side:'right',savedName:''};
+const demo={revision:0,...defaults,files:[
+ sample('studio','工作室到访量.csv','人次',[32,46,39,64,51,86,72]),
+ sample('cafe','咖啡馆销量.csv','杯',[58,42,73,60,87,76,65])
+]};
+let state=null, code='', busy=false, polling=false, online=offline, drag=null, toastTimer, blockedClick=0;
+const current=()=>state.files.find(f=>f.id===state.selected);
+function toast(message) {
+ clearTimeout(toastTimer); $('toast').textContent=message; $('toast').hidden=false;
+ toastTimer=setTimeout(()=>$('toast').hidden=true,3200);
+}
+function status(message,kind='') {
+ if($('connection').textContent===message && $('connection').dataset.kind===kind)return;
+ $('connection').textContent=message;
+ $('connection').dataset.kind=kind;
+}
+function shape(file) {
+ const total=file.rows.reduce((sum,item)=>sum+item.value,0);
+ const max=Math.max(...file.rows.map(row=>row.value));
+ const peak=file.rows.filter(row=>row.value===max).map(row=>row.label).join('、');
+ return {title:file.name.slice(0,-4),total,max,peak};
+}
+// Both the small chart and the standalone fallback download use the same scale.
+function plot(file,full=false){
+ const {title,total,max,peak}=shape(file);
+ const h=full?326:224;
+ const top=full?102:0;
+ const labels=file.rows.map((row,i)=>{
+  const height=Math.round(row.value/(max||1)*135);
+  const x=40+64*i;
+  const color=row.value===max?'#008472':'#4167e9';
+  return '<g transform="translate('+x+' 180)" text-anchor="middle"><rect x="-17" y="'+(-height)+'" width="34" height="'+height+'" rx="5" fill="'+color+'"/><text y="'+(-height-9)+'" fill="'+color+'" font-weight="600">'+row.value+'</text><text y="26" fill="#455672" font-size="15">'+row.label+'</text></g>';
+ }).join('');
+ const caption=title+'，本周合计 '+total+' '+file.unit+'，'+peak+'最高，'+max+' '+file.unit;
+ const heading=full?'<text x="18" y="43" font-weight="700" font-size="24">'+title+'</text><text x="18" y="78" fill="#076f67">本周合计 '+total+' '+file.unit+'　'+peak+'最高 · '+max+' '+file.unit+'</text>':'';
+ return '<svg xmlns="http://www.w3.org/2000/svg" class="barChart" width="928" height="'+h*2+'" viewBox="0 0 464 '+h+'" style="height:auto" role="img" aria-label="'+caption+'"><title>'+caption+'</title><rect width="464" height="'+h+'" rx="14" fill="#fff"/><g font-family="Segoe UI,Microsoft YaHei,sans-serif" fill="#172747" font-size="17">'+heading+'<g transform="translate(0 '+top+')"><path d="M10 45H454M10 90H454M10 135H454M10 180H454" stroke="#e0e6ef"/>'+labels+'</g></g></svg>';
+}
+function download(file) {
+ const blob=new Blob([plot(file,true)],{type:'image/svg+xml;charset=utf-8'});
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(blob); link.download=shape(file).title+'-周报.svg';
+ document.body.appendChild(link); link.click(); link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ return link.download;
+}
+function render() {
+ if(!state) return;
+ const f=current(), preview=state.phase==='preview', saved=state.phase==='saved';
+ if(!$('files').childElementCount) {
+  for(const item of state.files) {
+   const b=document.createElement('button');
+   b.className='file'; b.dataset.id=item.id;
+   b.innerHTML='<span class="type">'+icon('sheet')+'</span><span></span>'+icon('tick','check');
+   b.children[1].textContent=item.name;
+   b.addEventListener('click',()=>{if(state.selected!==item.id)act('select',{id:item.id})});
+   $('files').append(b);
+  }
+ }
+ for(const b of $('files').children) b.setAttribute('aria-pressed',String(b.dataset.id===f.id));
+ $('unit').textContent='7 天 · 单位为'+f.unit;
+ $('preview').innerHTML='<thead><tr>'+f.rows.map(r=>'<th>'+r.label+'</th>').join('')+'</tr></thead><tbody><tr>'+f.rows.map(r=>'<td>'+r.value+'</td>').join('')+'</tr></tbody>';
+ $('send').disabled=!preview;
+ $('send').innerHTML=preview?icon('drag','handle')+'<span>交给 Mio 制图</span>'+icon('arrow'):icon('tick')+'<span>已交给 Mio</span><span></span>';
+ $('grid').classList.toggle('sideLeft',!preview&&state.side==='left');
+ $('out').classList.toggle('destination',preview);
+ $('drop').hidden=!preview; $('result').hidden=preview;
+ $('phase').textContent=preview?'等待接收':saved?(offline?'已请求下载':'已保存'):'结果预览';
+ if(preview) return;
+ const {title,total,max,peak}=shape(f);
+ $('chartTitle').textContent=title;
+ $('summary').innerHTML='本周合计 '+total+' '+f.unit+'，<b>'+peak+'最高 · '+max+' '+f.unit+'</b>';
+ $('chart').innerHTML=plot(f);
+ $('move').innerHTML=icon('swap')+(state.side==='right'?(mobile.matches?'移到上方':'移到左侧'):(mobile.matches?'移到下方':'移到右侧'));
+ $('save').disabled=saved;
+ $('save').className=saved?'saved':'primary';
+ $('save').innerHTML=saved?icon('tick')+(offline?'已请求下载':'已存到电脑'):icon('saveIcon')+(offline?'下载图表':'保存到电脑');
+ $('savedName').hidden=!saved;
+ $('savedName').textContent=saved?(offline?'请查看浏览器下载记录 · ':'电脑文件夹 · results / ')+state.savedName:'';
+}
+function applyState(next) {
+ const changed=!state||state.revision!==next.revision||state.selected!==next.selected||state.phase!==next.phase||state.side!==next.side;
+ if(drag&&changed){cancelDrag();toast('另一端已切换文件，请重新选择。')}
+ state=next;
+ if(changed)render();
+}
+function localAction(action,data) {
+ const next={...state,revision:state.revision+1};
+ if(action==='select')Object.assign(next,defaults,{selected:data.id});
+ if(action==='make')next.phase='ready';
+ if(action==='move')next.side=data.side;
+ if(action==='save'){next.savedName=download(current());next.phase='saved'}
+ if(action==='reset')Object.assign(next,defaults);
+ return next;
+}
+function showPair(error='') {
+ $('pair').hidden=false; $('pairError').textContent=error;
+ document.querySelector('main').inert=true;
+ status('等待配对','off');
+}
+function dismissPair() {
+ $('pair').hidden=true;
+ document.querySelector('main').inert=!$('guide').hidden;
+}
+async function request(payload) {
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),4500);
+ try{
+  const headers={}; if(code)headers['X-Mio-Code']=code;
+  const opts={cache:'no-store',headers,signal:controller.signal};
+  if(payload){headers['Content-Type']='application/json';opts.method='POST';opts.body=JSON.stringify(payload)}
+  const response=await fetch(payload?'/api/action':'/api/state',opts).catch(()=>{throw Object.assign(new Error('请求中断'),{network:true})});
+  const json=await response.json().catch(()=>{throw Object.assign(new Error('无法解析电脑端响应'),{network:true})});
+  if(!response.ok)throw Object.assign(new Error(json.error),{status:response.status});
+  return json;
+ } finally { clearTimeout(timer) }
+}
+function handleError(e,manual) {
+ if(e.status===401||e.status===429){
+  const msg=code?e.message:'';code='';$('code').value='';online=false;
+  $('guide').hidden=true;showPair(msg);return;
+ }
+ if(e.status){
+  if(manual)toast(e.status===409?'另一端已操作，正在同步。请确认后再试。':e.message);
+  if(!$('pair').hidden)$('pairError').textContent=e.message;
+  return;
+ }
+ if(!e.network){console.error(e);toast('页面处理出错，请刷新后重试。');return}
+ online=false;status('连接中断，正在重试','err');
+ const msg='暂时连不上电脑，请检查启动窗口和网络。';
+ if(!$('pair').hidden)$('pairError').textContent=msg;
+ else if(manual)toast(msg);
+}
+let epoch=0;
+async function sync(pairing=false){
+ if(offline||busy||polling||(!pairing&&!$('pair').hidden))return;
+ polling=true;const stamp=epoch;
+ try{
+  const next=await request();
+  if(stamp!==epoch)return;
+  online=true;dismissPair();applyState(next);status(code?'已连接电脑':'本机服务已连接');
+ }catch(e){if(stamp===epoch)handleError(e,pairing)}
+ finally{polling=false}
+}
+async function act(action,data={}) {
+ if(busy||!state)return;
+ if(!online){toast('等待电脑重新连接后再试。');sync();return}
+ const revision=state.revision;
+ busy=true;epoch++;
+ try{
+  const next=offline?localAction(action,data):await request({action,revision,...data});
+  applyState(next);
+  if(action==='make')toast('已生成图表 · '+shape(current()).title);
+  if(action==='save')toast(offline?'已向浏览器请求下载':'已在电脑的 results 文件夹中新建图表');
+  if(mobile.matches&&['make','move','reset','select'].includes(action)) {
+   $(['make','move'].includes(action)?'out':'source').scrollIntoView({block:'nearest'});
+  }
+ }catch(e){handleError(e,true)}
+ finally{busy=false}
+}
+function inside(x,y){
+ const r=$('drop').getBoundingClientRect();
+ return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+}
+function cancelDrag(){
+ if(drag&&drag.moved)blockedClick=performance.now()+400;
+ drag=null;$('ghost').hidden=true;$('drop').classList.remove('over');
+ $('dropTitle').textContent='把文件递给 Mio';
+}
+$('send').addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||busy||!online||state.phase!=='preview')return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+ $('send').setPointerCapture(e.pointerId);
+});
+$('send').addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<12)return;
+ drag.moved=true;
+ const over=inside(e.clientX,e.clientY);
+ $('ghost').textContent=current().name;
+ $('ghost').hidden=false;
+ $('ghost').style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-120%) rotate(-3deg)';
+ $('drop').classList.toggle('over',over);
+ $('dropTitle').textContent=over?'松开，生成图表':'把文件递给 Mio';
+});
+$('send').addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const make=drag.moved&&inside(e.clientX,e.clientY);
+ cancelDrag();if(make)act('make');
+});
+$('send').addEventListener('lostpointercapture',cancelDrag);
+$('send').addEventListener('pointercancel',cancelDrag);
+$('send').addEventListener('click',e=>{if(!e.detail||performance.now()>blockedClick)act('make')});
+$('move').onclick=()=>act('move',{side:state.side==='right'?'left':'right'});
+$('reset').onclick=()=>act('reset');
+$('save').onclick=()=>act('save');
+$('pairForm').onsubmit=async e=>{
+ e.preventDefault();code=$('code').value.trim();
+ if(!/^[0-9]{6}$/.test(code))return;
+ $('connect').disabled=true;$('pairError').textContent='';
+ await sync(true);$('connect').disabled=false;
+};
+$('help').onclick=()=>{
+ document.querySelector('main').inert=true;
+ $('guide').hidden=false;$('closeHelp').focus();
+};
+$('closeHelp').onclick=()=>{
+ $('guide').hidden=true;document.querySelector('main').inert=false;
+ $('help').focus();
+};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelDrag();if(!$('guide').hidden)$('closeHelp').click()}});
+mobile.addEventListener('change',render);
+if(offline){applyState(demo);status('单机体验','off')}
+else{
+ sync();setInterval(()=>{if(!document.hidden)sync()},750);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}
+if (location.protocol==='http:' && ['127.0.0.1','localhost'].includes(location.hostname)) document.getElementById('localFiles').hidden=false;
+</script>
+</body></html>
