@@ -1,4 +1,5 @@
 app:
+  id: "7720783692393676843"
   name: "Mio米欧"
   slogan: "把电脑主屏带进空间，让云鳐陪你看懂数据、确认操作"
   description: |
@@ -9,11 +10,11 @@ app:
     在电脑上启动配套的云鳐伙伴，可以输入问题，或通过电脑麦克风说出想法。尝试「记事本和计算器左右分屏」，先看清每一步，再决定执行或取消。配置本机模型后还可对话、解释局部画面。在线识屏需另行确认。
 
     电脑端启动器和安装说明随 GitHub 仓库提供。建议先用离线样例体验制图，再尝试空间桌面和云鳐伙伴。
-  tags: [vibelab_server_vibe_app_tag_productivity]
+  tags: [ vibelab_server_vibe_app_tag_productivity ]
   category: application
   icon: assets/icon.jpg
   landscape: assets/landscape.jpg
-  detail_images: [assets/detail-1.jpg, assets/detail-2.jpg, assets/detail-3.jpg, assets/detail-4.jpg, assets/detail-5.jpg]
+  detail_images: [ assets/detail-1.jpg, assets/detail-2.jpg, assets/detail-3.jpg, assets/detail-4.jpg, assets/detail-5.jpg ]
   videos: []
 version:
   name: "0.5.7"
@@ -26,6 +27,5 @@ build:
   tech_stack: android_spatial
   ai_tool: "Codex CLI"
   ai_model: "GPT-6"
-  features: [hand_tracking, mixed_reality]
+  features: [ hand_tracking, mixed_reality ]
   teammates: []
-
