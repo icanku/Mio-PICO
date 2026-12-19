@@ -1,0 +1,31 @@
+app:
+  name: "Mio米欧"
+  slogan: "把电脑主屏带进空间，让云鳐陪你看懂数据、确认操作"
+  description: |
+    【PICO Space Program 参赛作品】戴上头显，打开一张七天销量表。你可以先看原始数据，点「交给 Mio 制图」，再把图表和数据交换位置，对照找出最忙的一天。没有电脑时，离线预览也能走完这段体验。
+
+    连接同一局域网中的 Windows 电脑后，你可以把熟悉的软件带进空间。共享默认只读。核对连接码并在电脑上授权后，就能用精点模式短捏单击，长捏微调。实验性双手模式让一只手瞄准，另一只手确认，张掌横划还能切换浏览器标签。
+
+    在电脑上启动配套的云鳐伙伴，可以输入问题，或通过电脑麦克风说出想法。尝试「记事本和计算器左右分屏」，先看清每一步，再决定执行或取消。配置本机模型后还可对话、解释局部画面。在线识屏需另行确认。
+
+    电脑端启动器和安装说明随 GitHub 仓库提供。建议先用离线样例体验制图，再尝试空间桌面和云鳐伙伴。
+  tags: [vibelab_server_vibe_app_tag_productivity]
+  category: application
+  icon: assets/icon.jpg
+  landscape: assets/landscape.jpg
+  detail_images: [assets/detail-1.jpg, assets/detail-2.jpg, assets/detail-3.jpg, assets/detail-4.jpg, assets/detail-5.jpg]
+  videos: []
+version:
+  name: "0.5.7"
+  notes: "首个参赛版本。提供离线样例制图、局域网主屏串流、精点与双手手势预演，修复同毫秒重复采样引起的失锁。"
+  contact_email: ""
+  review_notes: "打开后选择离线预览，选取数据并点击交给 Mio 制图，再交换位置。空间桌面需要 Windows 配套程序，使用方法见仓库 README。"
+build:
+  repo_url: "https://github.com/icanku/Mio-PICO"
+  repo_visibility: public
+  tech_stack: android_spatial
+  ai_tool: "Codex CLI"
+  ai_model: "GPT-6"
+  features: [hand_tracking, mixed_reality]
+  teammates: []
+

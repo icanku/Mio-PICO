@@ -40,3 +40,4 @@ google-services.json
 *.keystore
 windows/mio/results/
 
+.vibelab/
